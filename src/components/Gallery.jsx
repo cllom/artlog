@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Artwork } from "../art";
 import { useShop } from "../context";
@@ -12,7 +12,9 @@ const UP = 310; // ceiling height above eye level
 const DOWN = 300; // floor depth below eye level
 const FLOOR_DEPTH = 1500; // how far each floor slab runs in from the wall
 const CEILING_DEPTH = 1200;
-const HIDE_BEYOND = 45; // degrees either side of straight ahead that are kept rendered
+const HIDE_BEYOND = 45; // most degrees either side of straight ahead that are ever built
+const SPARE = 10; // degrees built past the edge of the screen, so a bay is ready before it swings into view
+const RAD = Math.PI / 180;
 
 function mod(n, m) {
   return ((n % m) + m) % m;
@@ -26,7 +28,6 @@ export default function Gallery() {
   const shop = useShop();
   const stageRef = useRef(null);
   const roomRef = useRef(null);
-  const bayEls = useRef([]);
   const motion = useRef({
     offset: 0,
     velocity: 0,
@@ -43,10 +44,14 @@ export default function Gallery() {
     lookToY: 0,
     lean: 0,
   });
-  const view = useRef({ depth: 0, bayPx: BAY });
+  const view = useRef({ depth: 0, bayPx: BAY, cone: 0, eye: 0 });
   const openRef = useRef(null);
   const placeRef = useRef(() => {});
   const [frontIndex, setFrontIndex] = useState(0);
+  // First and last bay that exist right now, counted along the walk. Only the bays that can
+  // reach the screen are built: each one carries large wall, floor and ceiling surfaces, and
+  // the whole ring at once needs more graphics memory than a phone will give a page.
+  const [span, setSpan] = useState([-1, 1]);
   const [dragging, setDragging] = useState(false);
   const [open, setOpen] = useState(null);
 
@@ -59,7 +64,8 @@ export default function Gallery() {
   const roomNumber = collections.findIndex((item) => item.id === collection.id) + 1;
   openRef.current = open;
 
-  useEffect(() => {
+  // A layout effect, so the room is measured and trimmed to what is in view before the first paint.
+  useLayoutEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const stage = stageRef.current;
     let frame = 0;
@@ -71,7 +77,12 @@ export default function Gallery() {
       const byHeight = (rect.height * 0.54 - 215) / DOWN;
       const byWidth = rect.width / (BAY * 0.95);
       const scale = clamp(Math.min(byHeight, byWidth), 0.6, 1.25);
-      view.current = { depth: EYE / scale - EYE, bayPx: BAY * scale };
+      view.current = {
+        depth: EYE / scale - EYE,
+        bayPx: BAY * scale,
+        cone: Math.atan(rect.width / 2 / EYE), // half the horizontal field of view
+        eye: radius - EYE / scale, // how far the eye stands from the middle of the room
+      };
     };
 
     const place = () => {
@@ -88,13 +99,17 @@ export default function Gallery() {
       painted = transform;
       if (roomRef.current) roomRef.current.style.transform = transform;
 
-      const ahead = m.offset * step;
-      bayEls.current.forEach((el, i) => {
-        if (!el) return;
-        let diff = mod(i * step - ahead, 360);
-        if (diff > 180) diff = 360 - diff;
-        el.style.visibility = diff > HIDE_BEYOND ? "hidden" : "visible";
-      });
+      // How far round the wall the screen can see: follow the sight line through the edge of
+      // the stage out to the wall, and take that point's angle from the middle of the room.
+      let arc = HIDE_BEYOND;
+      if (v.eye > 0) {
+        const cone = v.cone + Math.abs(yaw) * RAD;
+        arc = (cone - Math.asin(Math.min(1, (v.eye / radius) * Math.sin(cone)))) / RAD;
+      }
+      const reach = Math.min(arc + step / 2 + SPARE, HIDE_BEYOND) / step;
+      const first = Math.ceil(m.offset - reach);
+      const last = Math.floor(m.offset + reach);
+      setSpan((current) => (current[0] === first && current[1] === last ? current : [first, last]));
       const index = mod(Math.round(m.offset), n);
       setFrontIndex((current) => (current === index ? current : index));
     };
@@ -270,17 +285,15 @@ export default function Gallery() {
       onPointerLeave={onPointerLeave}
     >
       <div className="gallery-room" ref={roomRef}>
-        {bays.map((print, i) => {
+        {Array.from({ length: span[1] - span[0] + 1 }, (_, slot) => {
+          const i = mod(span[0] + slot, bays.length);
+          const print = bays[i];
           const firstOfRoom = prints.findIndex((item) => item.collection === print.collection) === i % n;
           const room = firstOfRoom ? getCollection(print.collection) : null;
           return (
             <div
-              key={`${print.id}-${i}`}
+              key={i}
               className="bay"
-              aria-hidden={i >= n || undefined}
-              ref={(node) => {
-                bayEls.current[i] = node;
-              }}
               style={{ transform: `rotateY(${-i * step}deg) translateZ(${-radius}px)` }}
             >
               <div className="bay-ceiling" />
