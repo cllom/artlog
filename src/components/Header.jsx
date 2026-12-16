@@ -37,7 +37,10 @@ export default function Header() {
         className="icon-btn menu-btn"
         aria-expanded={menu}
         aria-label={menu ? "Close the menu" : "Open the menu"}
-        onClick={() => setMenu((open) => !open)}
+        onClick={() => {
+          setMenu((open) => !open);
+          shop.setHelpOpen(false);
+        }}
       >
         <svg viewBox="0 0 24 24" aria-hidden="true">
           {menu ? (
@@ -47,30 +50,43 @@ export default function Header() {
           )}
         </svg>
       </button>
-      <nav className={menu ? "nav open" : "nav"} aria-label="Main">
-        <NavLink to="/" end onClick={() => setMenu(false)}>
+      <nav
+        className={menu ? "nav open" : "nav"}
+        aria-label="Main"
+        onClick={(event) => {
+          // On phones the nav is a drop-down panel: following any link in it closes it.
+          if (event.target.closest("a")) setMenu(false);
+        }}
+      >
+        <NavLink to="/" end>
           Index
         </NavLink>
-        <NavLink to="/shop" onClick={() => setMenu(false)}>
-          Shop
-        </NavLink>
-        <NavLink to="/info" onClick={() => setMenu(false)}>
-          Info
-        </NavLink>
-        <NavLink to="/auctions" onClick={() => setMenu(false)}>
-          Auctions
-        </NavLink>
+        <NavLink to="/shop">Shop</NavLink>
+        <NavLink to="/info">Info</NavLink>
+        <NavLink to="/auctions">Auctions</NavLink>
         <div className="help-wrap">
-          <button
-            aria-expanded={shop.helpOpen}
-            onClick={() => {
-              shop.setHelpOpen(!shop.helpOpen);
-              setMenu(false);
-            }}
-          >
+          <button aria-expanded={shop.helpOpen} onClick={() => shop.setHelpOpen(!shop.helpOpen)}>
             Help
           </button>
           {shop.helpOpen && <HelpPanel />}
+        </div>
+        {/* Shown only on phones, where these controls no longer fit in the header bar. */}
+        <div className="nav-extras">
+          <Link to="/saved">Saved</Link>
+          <Link to="/sign-in">{shop.user ? `Signed in as ${shop.user.name}` : "Sign in"}</Link>
+          <button onClick={() => shop.setTheme(shop.theme === "dark" ? "light" : "dark")}>
+            {shop.theme === "dark" ? "Light mode" : "Dark mode"}
+          </button>
+          <label>
+            Currency
+            <select value={shop.currency} onChange={(event) => shop.setCurrency(event.target.value)}>
+              {currencies.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.id}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
       </nav>
       <div className="header-tools">
@@ -88,7 +104,7 @@ export default function Header() {
             <path d="M16 16l4 4" />
           </svg>
         </button>
-        <label className="currency">
+        <label className="currency wide-only">
           <span className="sr-only">Currency</span>
           <select value={shop.currency} onChange={(event) => shop.setCurrency(event.target.value)} aria-label="Currency">
             {currencies.map((item) => (
@@ -99,7 +115,7 @@ export default function Header() {
           </select>
         </label>
         <button
-          className="icon-btn"
+          className="icon-btn wide-only"
           aria-label={shop.theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
           onClick={() => shop.setTheme(shop.theme === "dark" ? "light" : "dark")}
         >
@@ -114,12 +130,12 @@ export default function Header() {
             </svg>
           )}
         </button>
-        <Link to="/saved" className="icon-btn" aria-label="Saved">
+        <Link to="/saved" className="icon-btn wide-only" aria-label="Saved">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M7 4h10a1 1 0 0 1 1 1v15l-6-3.2L6 20V5a1 1 0 0 1 1-1z" />
           </svg>
         </Link>
-        <Link to="/sign-in" className="icon-btn" aria-label={shop.user ? `Signed in as ${shop.user.name}` : "Sign in"}>
+        <Link to="/sign-in" className="icon-btn wide-only" aria-label={shop.user ? `Signed in as ${shop.user.name}` : "Sign in"}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="12" cy="8" r="3.2" />
             <path d="M5 19c1.4-3 3.8-4.5 7-4.5S17.6 16 19 19" />

@@ -48,6 +48,8 @@ export default function HangingLine({ items, initialId }) {
   }, [initialId, items.length]);
 
   const onPointerDown = (event) => {
+    // Touch and pen scroll the line natively; only a mouse needs the drag-to-scroll handling.
+    if (event.pointerType !== "mouse") return;
     const el = scroller.current;
     drag.current = { down: true, x: event.clientX, left: el.scrollLeft, moved: false };
     el.setPointerCapture(event.pointerId);
@@ -74,6 +76,7 @@ export default function HangingLine({ items, initialId }) {
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
         onClickCapture={(event) => {
           if (drag.current.moved) {
             event.preventDefault();
