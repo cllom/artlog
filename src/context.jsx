@@ -16,7 +16,7 @@ function load() {
 export function ShopProvider({ children }) {
   const saved = load();
   const [theme, setTheme] = useState(saved.theme || "light");
-  const [currency, setCurrency] = useState(saved.currency || "USD");
+  const [currency, setCurrency] = useState(saved.currency || "IDR");
   const [bag, setBag] = useState(saved.bag || []);
   const [savedIds, setSavedIds] = useState(saved.savedIds || []);
   const [user, setUser] = useState(saved.user || null);
