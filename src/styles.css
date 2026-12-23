@@ -7,7 +7,7 @@
   --pill: #fffcf8;
   --floor: #cfcbc4;
   --wall: #f7f7f5;
-  --serif: "Fraunces", "Iowan Old Style", Palatino, "Palatino Linotype", serif;
+  --sans: "Jost", "Avenir Next", "Helvetica Neue", Arial, sans-serif;
   --header: 64px;
   color-scheme: light;
 }
@@ -31,17 +31,20 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font-family: var(--serif);
+  font-family: var(--sans);
+  font-weight: 500;
   font-size: 17px;
   line-height: 1.45;
-  font-optical-sizing: auto;
+  /* Tightened by 3%. Letter-spacing inherits, so the spaced-out capitals tighten by the same amount. */
+  letter-spacing: -0.03em;
 }
 button, input, select { font: inherit; color: inherit; }
+strong, b { font-weight: inherit; }
 button { cursor: pointer; }
 a { color: inherit; }
 img, svg { display: block; }
 h1, h2, h3, p { margin: 0; }
-h1, h2, h3 { overflow-wrap: break-word; }
+h1, h2, h3 { overflow-wrap: break-word; font-weight: inherit; }
 ul { margin: 0; padding: 0; list-style: none; }
 
 ::selection { background: #111110; color: #f4f1ea; }
@@ -81,10 +84,23 @@ ul { margin: 0; padding: 0; list-style: none; }
   backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--line);
 }
-.wordmark { display: block; text-decoration: none; }
-.wordmark img { width: auto; height: 34px; }
-.wordmark .logo-dark, [data-theme="dark"] .wordmark .logo-light { display: none; }
-[data-theme="dark"] .wordmark .logo-dark { display: block; }
+.wordmark {
+  display: block;
+  text-decoration: none;
+  font-size: 40px;
+  line-height: 1;
+}
+/* An empty inline-block sits on the baseline, so the circle stands on the line like the letters.
+   0.46em is the height of Jost Medium's lowercase letters; the side margins give the circle
+   the same room on either side that the font gives its "o". */
+.wordmark-o {
+  display: inline-block;
+  width: 0.46em;
+  height: 0.46em;
+  margin: 0 0.05em;
+  border-radius: 50%;
+  background: #d4271c;
+}
 .nav { display: flex; align-items: center; gap: 22px; margin-left: 14px; }
 .nav a, .help-wrap > button, .nav-extras button, .text-btn, .text-link {
   background: none;
@@ -404,8 +420,6 @@ ul { margin: 0; padding: 0; list-style: none; }
   margin: 4px 0 3px;
   font-size: 19px;
   line-height: 1;
-  font-weight: 650;
-  letter-spacing: -0.02em;
   text-transform: uppercase;
 }
 .wall-text p {
@@ -459,7 +473,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   transform: translateZ(-23px);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 }
-.label strong { display: block; font-weight: 600; font-size: 12.5px; }
+.label strong { display: block; font-size: 12.5px; }
 .label span {
   display: block;
   font-size: 8.5px;
@@ -514,12 +528,9 @@ ul { margin: 0; padding: 0; list-style: none; }
 }
 .caption-center h1 {
   font-size: clamp(26px, 3.4vw, 40px);
-  font-weight: 650;
-  letter-spacing: -0.03em;
   text-transform: uppercase;
   line-height: 0.92;
   margin: 6px 0 10px;
-  font-variation-settings: "opsz" 144, "SOFT" 40, "WONK" 1;
 }
 .caption-center a, .empty-lot a, .shop-copy a {
   letter-spacing: 0.12em;
@@ -606,9 +617,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .shop-copy h1 {
   font-size: clamp(28px, 4vw, 44px);
   line-height: 0.92;
-  letter-spacing: -0.03em;
   text-transform: uppercase;
-  font-weight: 680;
   margin: 6px 0 8px;
   max-width: 16ch;
 }
@@ -658,11 +667,8 @@ ul { margin: 0; padding: 0; list-style: none; }
 }
 .list-head h1 {
   font-size: clamp(30px, 4.6vw, 52px);
-  font-weight: 650;
-  letter-spacing: -0.03em;
   line-height: 0.95;
   text-transform: uppercase;
-  font-variation-settings: "opsz" 144, "SOFT" 40, "WONK" 1;
 }
 .list-head p { margin-top: 8px; color: var(--muted); }
 .list-count { white-space: nowrap; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; }
@@ -735,14 +741,12 @@ ul { margin: 0; padding: 0; list-style: none; }
   border-radius: 999px;
   background: var(--ink);
   color: var(--bg);
-  font-weight: 500;
   font-size: 10px;
 }
 .venue-name .venue-line {
   margin: 8px 0 10px;
   max-width: 34ch;
   font-size: 15px;
-  letter-spacing: 0;
   text-transform: none;
 }
 .venue-name .text-link { font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; text-underline-offset: 4px; }
@@ -750,14 +754,12 @@ ul { margin: 0; padding: 0; list-style: none; }
 .venue-name h2 {
   margin: 6px 0 8px;
   font-size: clamp(24px, 3vw, 34px);
-  font-weight: 600;
-  letter-spacing: -0.02em;
   line-height: 1.02;
 }
 .venue-works { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 .venue-works .list-card span { display: block; margin-top: 8px; font-size: 14px; line-height: 1.25; }
 .list-meta { margin-top: 12px; }
-.list-meta strong { display: block; font-weight: 500; font-size: 18px; line-height: 1.2; }
+.list-meta strong { display: block; font-size: 18px; line-height: 1.2; }
 .list-meta span {
   display: block;
   font-size: 11px;
@@ -805,9 +807,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .product-copy h1 {
   font-size: clamp(36px, 5vw, 58px);
   line-height: 0.9;
-  letter-spacing: -0.035em;
   text-transform: uppercase;
-  font-weight: 720;
   margin: 8px 0 12px;
   max-width: 12ch;
 }
@@ -815,7 +815,6 @@ ul { margin: 0; padding: 0; list-style: none; }
   font-size: 22px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  font-weight: 620;
   margin-bottom: 12px;
 }
 .lede { max-width: 52ch; }
@@ -826,7 +825,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   overflow: hidden;
 }
 .read-more { margin: 6px 0 18px; }
-.price { font-size: 28px; font-weight: 650; margin: 8px 0; }
+.price { font-size: 28px; margin: 8px 0; }
 .edition { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
 .options { border: 0; padding: 0; margin: 18px 0 0; }
 .options legend {
@@ -835,7 +834,6 @@ ul { margin: 0; padding: 0; list-style: none; }
   font-size: 13px;
   margin-bottom: 8px;
 }
-.options legend span { font-weight: 680; }
 .choices { display: flex; flex-wrap: wrap; gap: 8px; }
 .choices button {
   border-radius: 8px;
@@ -875,7 +873,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   justify-content: space-between;
 }
 .fold p { margin: 0 0 10px; color: var(--muted); }
-.fold p strong { color: var(--ink); font-weight: 620; }
+.fold p strong { color: var(--ink); }
 .more-prints { padding: 10px 6vw 48px; }
 .more-prints h2 {
   margin: 28px 0 14px;
@@ -942,8 +940,6 @@ ul { margin: 0; padding: 0; list-style: none; }
 .hero-lockup h1 {
   font-size: clamp(72px, 14vw, 150px);
   line-height: 0.8;
-  letter-spacing: -0.045em;
-  font-weight: 720;
 }
 .prose, .policy, .info-block, .saved-page, .signin, .auctions {
   width: min(760px, calc(100% - 48px));
@@ -954,9 +950,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .info-block { padding: 28px 0; }
 .info-block h2, .auctions h1, .saved-page h1, .signin h1, .policy h1 {
   font-size: clamp(32px, 5vw, 48px);
-  letter-spacing: -0.03em;
   text-transform: uppercase;
-  font-weight: 700;
   line-height: 0.95;
   margin-bottom: 16px;
 }
@@ -1169,7 +1163,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 /* Phones: the bar keeps the wordmark, menu, search and bag; everything else moves into the menu. */
 @media (max-width: 520px) {
   .wide-only { display: none; }
-  .wordmark img { height: 30px; }
+  .wordmark { font-size: 34px; }
   .nav-extras {
     display: flex;
     flex-direction: column;

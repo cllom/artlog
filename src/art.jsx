@@ -128,7 +128,7 @@ function Plant({ x, y, s = 1, pot = "#9a4030", leaf = "#2f6b45" }) {
 
 function Mark({ x, y, fill = "rgba(20,16,12,.45)" }) {
   return (
-    <text x={x} y={y} fill={fill} fontSize="13" fontFamily="Fraunces, Georgia, serif">
+    <text x={x} y={y} fill={fill} fontSize="13" fontFamily="Jost, Avenir Next, Helvetica Neue, Arial, sans-serif" fontWeight="500">
       artlog
     </text>
   );

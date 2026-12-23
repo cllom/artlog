@@ -18,8 +18,8 @@ export default function GalleryLogo({ gallery, size = 56 }) {
         textAnchor="middle"
         dominantBaseline="central"
         fill="#f6f2ea"
-        fontFamily="Fraunces, Georgia, serif"
-        fontWeight="650"
+        fontFamily="Jost, Avenir Next, Helvetica Neue, Arial, sans-serif"
+        fontWeight="500"
         fontSize={SIZES[gallery.mark.length] || 13}
         letterSpacing="-0.02em"
       >
