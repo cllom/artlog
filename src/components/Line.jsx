@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Artwork } from "../art";
 import { useShop } from "../context";
-import { collections, getCollection, prints, printsIn } from "../data";
+import { artists, collections, galleries, getCollection, getPrint, prints, printsIn } from "../data";
+import GalleryLogo from "./GalleryLogo";
 import ViewToggle from "./ViewToggle";
 
 function pad(n) {
@@ -114,6 +115,104 @@ export default function HangingLine({ items, initialId }) {
         </div>
       )}
     </section>
+  );
+}
+
+export function GalleryList() {
+  return (
+    <div className="index-list">
+      <p className="eyebrow">Where to see art</p>
+      <header className="list-head">
+        <div>
+          <h1>Galleries</h1>
+          <p>Pick a gallery to walk its room. Logos and works are placeholders, not the galleries' own.</p>
+        </div>
+        <p className="list-count">{galleries.length} galleries</p>
+      </header>
+      <ol className="venues">
+        {galleries.map((gallery, index) => (
+          <li key={gallery.id}>
+            <Link
+              className="venue-row"
+              to={`/galleries/${gallery.id}`}
+              aria-label={`${gallery.name} — enter the gallery, ${gallery.works.length} example works`}
+            >
+              <div className="venue-head">
+                <GalleryLogo gallery={gallery} />
+                <div className="venue-name">
+                  <span>
+                    {pad(index + 1)}
+                    {gallery.tag && <b className="venue-tag">{gallery.tag}</b>}
+                  </span>
+                  <h2>{gallery.name}</h2>
+                  <p>Enter the gallery → {gallery.works.length} works</p>
+                </div>
+              </div>
+              <div className="venue-works" aria-hidden="true">
+                {gallery.works.slice(0, 3).map((id) => {
+                  const print = getPrint(id);
+                  return (
+                    <div className="list-card" key={id}>
+                      <div className={`thumb ${print.aspect}`}>
+                        <Artwork id={print.id} title={print.title} aspect={print.aspect} />
+                      </div>
+                      <span>{print.title}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </Link>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+export function ArtistList() {
+  return (
+    <div className="index-list">
+      <p className="eyebrow">Who made the work</p>
+      <header className="list-head">
+        <div>
+          <h1>Artists</h1>
+          <p>Example artists and their series. The names are placeholders.</p>
+        </div>
+        <p className="list-count">{artists.length} artists</p>
+      </header>
+      <ol className="venues">
+        {artists.map((artist, index) => {
+          const series = getCollection(artist.collection);
+          return (
+            <li key={artist.id}>
+              <div className="venue-row">
+                <div className="venue-name">
+                  <span>{pad(index + 1)}</span>
+                  <h2>{artist.name}</h2>
+                  <p>{series.title}</p>
+                  <p className="venue-line">{series.line}</p>
+                  <Link className="text-link" to={`/shop/${series.id}`}>
+                    See the series →
+                  </Link>
+                </div>
+                <ul className="venue-works">
+                  {printsIn(series.id).map((print) => (
+                    <li key={print.id}>
+                      <Link className="list-card" to={`/shop/${print.collection}/${print.id}`}>
+                        <div className={`thumb ${print.aspect}`}>
+                          <Artwork id={print.id} title={print.title} aspect={print.aspect} />
+                        </div>
+                        <span>{print.title}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
   );
 }
 

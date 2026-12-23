@@ -301,6 +301,68 @@ export const collaborators = [
   "Oven & Olive",
 ];
 
+// Example artists. The names are placeholders: each one stands in for the maker of one series.
+export const artists = [
+  { id: "sekar-wulandari", name: "Sekar Wulandari", collection: "late-light" },
+  { id: "bima-ardhana", name: "Bima Ardhana", collection: "listening-room" },
+  { id: "raka-mahendra", name: "Raka Mahendra", collection: "sunday-pitch" },
+  { id: "nadia-prameswari", name: "Nadia Prameswari", collection: "after-the-rain" },
+  { id: "dimas-anggoro", name: "Dimas Anggoro", collection: "night-market" },
+  { id: "tiara-kusumo", name: "Tiara Kusumo", collection: "open-windows" },
+  { id: "ayu-lestiani", name: "Ayu Lestiani", collection: "paper-boats" },
+];
+
+export function artistOf(print) {
+  return artists.find((artist) => artist.collection === print.collection);
+}
+
+// Galleries listed on the Index, in the order they were given.
+// `mark` is the lettering for a placeholder logo, not the gallery's real logo.
+export const galleries = [
+  ["ara contemporary", "ara"],
+  ["Gajah Gallery Jakarta", "GG"],
+  ["ROH Projects", "ROH"],
+  ["ISA Art Gallery", "ISA"],
+  ["CAN'S Gallery", "CAN'S"],
+  ["D Gallerie", "D"],
+  ["Nadi Gallery", "N"],
+  ["Galeri Zen1", "Z1"],
+  ["Cemara 6 Gallery", "C6"],
+  ["Museum MACAN", "MACAN"],
+  ["Jakarta Art Hub", "JAH"],
+  ["RUBANAH Underground Hub", "RUH"],
+  ["Dia.Lo.Gue Artspace", "DLG"],
+  ["Edwin's Gallery", "EG"],
+  ["Galeri Nasional Indonesia", "GNI"],
+  ["Art:1 New Museum", "A:1"],
+  ["Bartele Gallery", "BG"],
+  ["Art Sociates", "AS"],
+  ["Artspace 1", "A1"],
+  ["Andi's Gallery", "AG"],
+  ["Kendys Gallery", "KG"],
+  ["Museum Nasional Indonesia", "MNI", "Most famous"],
+].map(([name, mark, tag = null], seed) => ({
+  id: name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""),
+  name,
+  mark,
+  tag,
+  // `seed` is the order above. It picks the logo and the works, so they stay the same
+  // when the list is reordered.
+  seed,
+  // Six different Artlog prints per gallery, stepped so neighbouring galleries differ.
+  // Past the 18th gallery the step would repeat, so those use a second spread.
+  works: (seed < prints.length ? [0, 7, 13, 3, 10, 16] : [0, 5, 11, 2, 8, 15]).map(
+    (shift) => prints[(seed * 5 + shift) % prints.length].id
+  ),
+}))
+  // A tagged gallery is listed first; the rest keep their order. `index` is the place in the list.
+  .sort((a, b) => Number(Boolean(b.tag)) - Number(Boolean(a.tag)))
+  .map((gallery, index) => ({ ...gallery, index }));
+
+export function getGallery(id) {
+  return galleries.find((gallery) => gallery.id === id);
+}
+
 export function getCollection(id) {
   return collections.find((c) => c.id === id);
 }

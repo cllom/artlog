@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Route, Routes, useLocation } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import Header from "./components/Header";
 import Overlays from "./components/Overlays";
 import Home from "./pages/Home";
@@ -35,6 +35,14 @@ export default function App() {
       <main id="main">
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/artists" element={<Home view="artists" />} />
+          <Route path="/galleries" element={<Home view="galleries" />} />
+          <Route path="/galleries/:galleryId" element={<Home view="galleries" />} />
+          {/* Near-miss addresses people are likely to type. */}
+          <Route path="/museum" element={<Navigate to="/" replace />} />
+          <Route path="/index" element={<Navigate to="/" replace />} />
+          <Route path="/artist" element={<Navigate to="/artists" replace />} />
+          <Route path="/gallery" element={<Navigate to="/galleries" replace />} />
           <Route path="/shop" element={<Shop />} />
           <Route path="/shop/:collectionId" element={<Shop />} />
           <Route path="/shop/:collectionId/:printId" element={<PrintPage />} />

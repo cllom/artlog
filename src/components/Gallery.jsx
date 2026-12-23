@@ -2,8 +2,9 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Artwork } from "../art";
 import { useShop } from "../context";
-import { collections, getCollection, prints } from "../data";
-import ViewToggle from "./ViewToggle";
+import { artistOf, collections, galleries, getCollection, prints } from "../data";
+import GalleryLogo from "./GalleryLogo";
+import { IndexTabs } from "./ViewToggle";
 
 /* Room geometry, in px of room space. The visitor stands inside a ring of wall bays. */
 const BAY = 420; // width of one wall bay
@@ -15,6 +16,7 @@ const CEILING_DEPTH = 1200;
 const HIDE_BEYOND = 45; // most degrees either side of straight ahead that are ever built
 const SPARE = 10; // degrees built past the edge of the screen, so a bay is ready before it swings into view
 const RAD = Math.PI / 180;
+const MIN_BAYS = 24; // fewer bays than this and the ring is tighter than the floor slabs are deep
 
 function mod(n, m) {
   return ((n % m) + m) % m;
@@ -24,7 +26,9 @@ function clamp(value, low, high) {
   return Math.max(low, Math.min(high, value));
 }
 
-export default function Gallery() {
+// `works` is what hangs in the room. With a `venue` (one gallery) the room is labelled for it;
+// without one it is the whole museum, grouped into rooms by collection.
+export default function Gallery({ works = prints, venue = null }) {
   const shop = useShop();
   const stageRef = useRef(null);
   const roomRef = useRef(null);
@@ -55,11 +59,13 @@ export default function Gallery() {
   const [dragging, setDragging] = useState(false);
   const [open, setOpen] = useState(null);
 
-  const n = prints.length;
-  const bays = [...prints, ...prints];
+  const n = works.length;
+  // Hang the works round the ring as many times as it takes to close it, so the walk loops.
+  const copies = Math.max(2, Math.ceil(MIN_BAYS / n));
+  const bays = Array.from({ length: copies }).flatMap(() => works);
   const step = 360 / bays.length;
   const radius = BAY / (2 * Math.tan(Math.PI / bays.length));
-  const front = prints[frontIndex];
+  const front = works[frontIndex];
   const collection = getCollection(front.collection);
   const roomNumber = collections.findIndex((item) => item.id === collection.id) + 1;
   openRef.current = open;
@@ -288,7 +294,8 @@ export default function Gallery() {
         {Array.from({ length: span[1] - span[0] + 1 }, (_, slot) => {
           const i = mod(span[0] + slot, bays.length);
           const print = bays[i];
-          const firstOfRoom = prints.findIndex((item) => item.collection === print.collection) === i % n;
+          const firstOfRoom =
+            !venue && works.findIndex((item) => item.collection === print.collection) === i % n;
           const room = firstOfRoom ? getCollection(print.collection) : null;
           return (
             <div
@@ -313,10 +320,19 @@ export default function Gallery() {
                 <div className="wall-text">
                   <span>
                     Room {collections.indexOf(room) + 1} ·{" "}
-                    {prints.filter((item) => item.collection === room.id).length} works
+                    {works.filter((item) => item.collection === room.id).length} works
                   </span>
                   <strong>{room.title}</strong>
                   <p>{room.line}</p>
+                </div>
+              )}
+              {venue && i % n === 0 && (
+                <div className="wall-text venue">
+                  <GalleryLogo gallery={venue} size={50} />
+                  <div>
+                    <span>Gallery · {n} example works</span>
+                    <strong>{venue.name}</strong>
+                  </div>
                 </div>
               )}
               <figure className={`hang ${print.aspect}`} data-print={print.id}>
@@ -326,7 +342,9 @@ export default function Gallery() {
                 </div>
                 <figcaption className="label">
                   <strong>{print.title}</strong>
-                  <span>Artlog · {print.edition ? `Edition of ${print.edition}` : "Open edition"}</span>
+                  <span>
+                    {artistOf(print).name} · {print.edition ? `Edition of ${print.edition}` : "Open edition"}
+                  </span>
                   <span>From {shop.formatPrice(print.price)}</span>
                 </figcaption>
               </figure>
@@ -335,17 +353,27 @@ export default function Gallery() {
         })}
       </div>
       <div data-ui>
-        <ViewToggle />
+        <IndexTabs current={venue ? "galleries" : "museum"} />
       </div>
       <div className="caption" data-ui aria-live="polite">
         <div />
-        <div className="caption-center">
-          <p>
-            Room {roomNumber} of {collections.length}
-          </p>
-          <h1>{collection.title}</h1>
-          <Link to={`/shop/${collection.id}`}>Enter the collection →</Link>
-        </div>
+        {venue ? (
+          <div className="caption-center">
+            <p>
+              Gallery {venue.index + 1} of {galleries.length}
+            </p>
+            <h1>{venue.name}</h1>
+            <Link to="/galleries">← All galleries</Link>
+          </div>
+        ) : (
+          <div className="caption-center">
+            <p>
+              Room {roomNumber} of {collections.length}
+            </p>
+            <h1>{collection.title}</h1>
+            <Link to={`/shop/${collection.id}`}>Enter the collection →</Link>
+          </div>
+        )}
         <div className="caption-side">
           <p>Scroll or drag to walk the room</p>
           <p>Click a painting to look closer</p>

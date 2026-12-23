@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import Footer from "../components/Footer";
 import { useTitle } from "../useTitle";
 
@@ -34,6 +34,7 @@ const pages = {
 };
 
 export default function Policies({ page }) {
+  const { pathname } = useLocation();
   const content = pages[page] || pages.missing;
   useTitle(`${content.title} | Artlog`);
   return (
@@ -57,7 +58,19 @@ export default function Policies({ page }) {
             </p>
           </>
         )}
-        {page === "missing" && <Link to="/">Back to the gallery</Link>}
+        {page === "missing" && (
+          <>
+            <p className="muted">
+              There is no page at <code>{pathname}</code>.
+            </p>
+            <p className="missing-links">
+              <Link to="/">Museum</Link>
+              <Link to="/artists">Artists</Link>
+              <Link to="/galleries">Galleries</Link>
+              <Link to="/shop">Shop</Link>
+            </p>
+          </>
+        )}
       </article>
       <Footer />
     </>

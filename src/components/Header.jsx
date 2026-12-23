@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import { currencies } from "../data";
 import { useShop } from "../context";
 import { HelpPanel } from "./Overlays";
@@ -9,6 +9,8 @@ const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigat
 export default function Header() {
   const shop = useShop();
   const [menu, setMenu] = useState(false);
+  // The Artist and Galleries tabs, and a single gallery's room, are all part of the Index.
+  const inGallery = /^\/(artists|galleries)(\/|$)/.test(useLocation().pathname);
 
   useEffect(() => {
     const onKey = (event) => {
@@ -58,7 +60,7 @@ export default function Header() {
           if (event.target.closest("a")) setMenu(false);
         }}
       >
-        <NavLink to="/" end>
+        <NavLink to="/" end className={({ isActive }) => (isActive || inGallery ? "active" : undefined)}>
           Index
         </NavLink>
         <NavLink to="/shop">Shop</NavLink>
