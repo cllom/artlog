@@ -5,7 +5,7 @@ import App from "./App";
 import { ShopProvider } from "./context";
 import "./styles.css";
 
-// "/" locally, "/artlog" when served from GitHub Pages.
+// "/" locally and on the artlog.io custom domain.
 const basename = import.meta.env.BASE_URL.replace(/\/$/, "") || "/";
 
 createRoot(document.getElementById("root")).render(

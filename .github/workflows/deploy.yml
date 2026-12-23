@@ -30,13 +30,13 @@ jobs:
 
       - run: npm ci
 
-      # base_path is "/artlog" for this repository; Vite and the router need it with a trailing slash.
+      # Custom domain artlog.io serves the site at the domain root.
       - run: npm run build
         env:
-          VITE_BASE: ${{ steps.pages.outputs.base_path }}/
+          VITE_BASE: /
 
       # GitHub Pages has no rewrite rules, so serve the app for unknown paths
-      # and let the router handle deep links such as /artlog/shop.
+      # and let the router handle deep links such as /shop.
       - run: cp dist/index.html dist/404.html
 
       - uses: actions/upload-pages-artifact@v5
