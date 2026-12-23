@@ -81,14 +81,10 @@ ul { margin: 0; padding: 0; list-style: none; }
   backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--line);
 }
-.wordmark {
-  text-decoration: none;
-  font-weight: 650;
-  font-size: 28px;
-  letter-spacing: -0.045em;
-  line-height: 1;
-  font-variation-settings: "opsz" 80, "SOFT" 40, "WONK" 1;
-}
+.wordmark { display: block; text-decoration: none; }
+.wordmark img { width: auto; height: 34px; }
+.wordmark .logo-dark, [data-theme="dark"] .wordmark .logo-light { display: none; }
+[data-theme="dark"] .wordmark .logo-dark { display: block; }
 .nav { display: flex; align-items: center; gap: 22px; margin-left: 14px; }
 .nav a, .help-wrap > button, .nav-extras button, .text-btn, .text-link {
   background: none;
@@ -1173,6 +1169,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 /* Phones: the bar keeps the wordmark, menu, search and bag; everything else moves into the menu. */
 @media (max-width: 520px) {
   .wide-only { display: none; }
+  .wordmark img { height: 30px; }
   .nav-extras {
     display: flex;
     flex-direction: column;

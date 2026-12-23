@@ -33,7 +33,9 @@ export default function Header() {
   return (
     <header className="header">
       <Link to="/" className="wordmark" aria-label="Artlog — home" onClick={() => setMenu(false)}>
-        artlog
+        {/* Two files: dark lettering for the light theme, light lettering for the dark theme. */}
+        <img className="logo-light" src={`${import.meta.env.BASE_URL}logo.png`} alt="" width="86" height="34" />
+        <img className="logo-dark" src={`${import.meta.env.BASE_URL}logo-dark.png`} alt="" width="86" height="34" />
       </Link>
       <button
         className="icon-btn menu-btn"
