@@ -1128,6 +1128,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   .caption { grid-template-columns: 1fr; }
   .caption-side { display: none; }
   .caption-center { text-align: left; }
+  .caption-links { justify-content: flex-start; }
   .footer { grid-template-columns: 1fr; justify-items: center; text-align: center; }
   .footer p:last-child { justify-self: center; }
 }
