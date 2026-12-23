@@ -318,33 +318,41 @@ export function artistOf(print) {
 
 // Galleries listed on the Index, in the order they were given.
 // `mark` is the lettering for a placeholder logo, not the gallery's real logo.
+// `site` is the venue's own website, checked on 23 Dec 2026. It is null where no working
+// site was found: Galeri Zen1 (galerizen1.com does not resolve), Jakarta Art Hub (no site
+// of its own), Edwin's Gallery (edwinsgallery.com has expired) and Art Sociates
+// (artsociates.com answers with a server error).
 export const galleries = [
-  ["ara contemporary", "ara"],
-  ["Gajah Gallery Jakarta", "GG"],
-  ["ROH Projects", "ROH"],
-  ["ISA Art Gallery", "ISA"],
-  ["CAN'S Gallery", "CAN'S"],
-  ["D Gallerie", "D"],
-  ["Nadi Gallery", "N"],
-  ["Galeri Zen1", "Z1"],
-  ["Cemara 6 Gallery", "C6"],
-  ["Museum MACAN", "MACAN"],
-  ["Jakarta Art Hub", "JAH"],
-  ["RUBANAH Underground Hub", "RUH"],
-  ["Dia.Lo.Gue Artspace", "DLG"],
-  ["Edwin's Gallery", "EG"],
-  ["Galeri Nasional Indonesia", "GNI"],
-  ["Art:1 New Museum", "A:1"],
-  ["Bartele Gallery", "BG"],
-  ["Art Sociates", "AS"],
-  ["Artspace 1", "A1"],
-  ["Andi's Gallery", "AG"],
-  ["Kendys Gallery", "KG"],
-  ["Museum Nasional Indonesia", "MNI", "Most famous"],
-].map(([name, mark, tag = null], seed) => ({
+  ["ara contemporary", "ara", "https://www.aracontemporary.id/"],
+  ["Gajah Gallery Jakarta", "GG", "https://gajahgallery.com/"],
+  ["ROH Projects", "ROH", "https://rohprojects.net/"],
+  ["ISA Art Gallery", "ISA", "https://www.isaartanddesign.com/"],
+  ["CAN'S Gallery", "CAN'S", "https://www.cansgallery.com/"],
+  ["D Gallerie", "D", "https://dgalleriejakarta.com/"],
+  ["Nadi Gallery", "N", "https://nadigallery.net/"],
+  ["Galeri Zen1", "Z1", null],
+  ["Cemara 6 Gallery", "C6", "https://cemara6galerimuseum.com/"],
+  ["Museum MACAN", "MACAN", "https://www.museummacan.org/"],
+  ["Jakarta Art Hub", "JAH", null],
+  ["RUBANAH Underground Hub", "RUH", "https://rubanahundergroundhub.art/"],
+  ["Dia.Lo.Gue Artspace", "DLG", "https://dialogue-artspace.com/"],
+  ["Edwin's Gallery", "EG", null],
+  ["Galeri Nasional Indonesia", "GNI", "https://gni.kemenbud.go.id/"],
+  ["Art:1 New Museum", "A:1", "https://www.art1museum.com/"],
+  ["Bartele Gallery", "BG", "https://www.bartelegallery.com/"],
+  ["Art Sociates", "AS", null],
+  // Art Space:1 is the exhibition space of Art:1 New Museum and shares its site.
+  ["Artspace 1", "A1", "https://www.art1museum.com/"],
+  ["Andi's Gallery", "AG", "https://andis-gallery.com/"],
+  ["Kendys Gallery", "KG", "https://www.kendysgallery.com/"],
+  ["Museum Nasional Indonesia", "MNI", "https://www.museumnasional.or.id/", "Most famous"],
+].map(([name, mark, site, tag = null], seed) => ({
   id: name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""),
   name,
   mark,
+  site,
+  // The address as shown on the page, e.g. "museummacan.org".
+  host: site ? new URL(site).hostname.replace(/^www\./, "") : null,
   tag,
   // `seed` is the order above. It picks the logo and the works, so they stay the same
   // when the list is reordered.

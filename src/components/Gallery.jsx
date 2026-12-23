@@ -363,7 +363,19 @@ export default function Gallery({ works = prints, venue = null }) {
               Gallery {venue.index + 1} of {galleries.length}
             </p>
             <h1>{venue.name}</h1>
-            <Link to="/galleries">← All galleries</Link>
+            <div className="caption-links">
+              <Link to="/galleries">← All galleries</Link>
+              {venue.site && (
+                <a
+                  href={venue.site}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${venue.name} website, ${venue.host} (opens in a new tab)`}
+                >
+                  {venue.host} ↗
+                </a>
+              )}
+            </div>
           </div>
         ) : (
           <div className="caption-center">

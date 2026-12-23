@@ -125,18 +125,18 @@ export function GalleryList() {
       <header className="list-head">
         <div>
           <h1>Galleries</h1>
-          <p>Pick a gallery to walk its room. Logos and works are placeholders, not the galleries' own.</p>
+          <p>
+            Pick a gallery to walk its room. Logos and works are placeholders, not the galleries' own. The
+            web addresses are the galleries' own sites.
+          </p>
         </div>
         <p className="list-count">{galleries.length} galleries</p>
       </header>
       <ol className="venues">
         {galleries.map((gallery, index) => (
           <li key={gallery.id}>
-            <Link
-              className="venue-row"
-              to={`/galleries/${gallery.id}`}
-              aria-label={`${gallery.name} — enter the gallery, ${gallery.works.length} example works`}
-            >
+            {/* The name link covers the whole row; the website link sits above it. */}
+            <div className="venue-row">
               <div className="venue-head">
                 <GalleryLogo gallery={gallery} />
                 <div className="venue-name">
@@ -144,8 +144,27 @@ export function GalleryList() {
                     {pad(index + 1)}
                     {gallery.tag && <b className="venue-tag">{gallery.tag}</b>}
                   </span>
-                  <h2>{gallery.name}</h2>
+                  <h2>
+                    <Link
+                      className="venue-enter"
+                      to={`/galleries/${gallery.id}`}
+                      aria-label={`${gallery.name} — enter the gallery, ${gallery.works.length} example works`}
+                    >
+                      {gallery.name}
+                    </Link>
+                  </h2>
                   <p>Enter the gallery → {gallery.works.length} works</p>
+                  {gallery.site && (
+                    <a
+                      className="venue-site"
+                      href={gallery.site}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${gallery.name} website, ${gallery.host} (opens in a new tab)`}
+                    >
+                      {gallery.host} ↗
+                    </a>
+                  )}
                 </div>
               </div>
               <div className="venue-works" aria-hidden="true">
@@ -161,7 +180,7 @@ export function GalleryList() {
                   );
                 })}
               </div>
-            </Link>
+            </div>
           </li>
         ))}
       </ol>
